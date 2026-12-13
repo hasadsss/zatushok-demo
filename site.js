@@ -38,9 +38,10 @@
   if (S.subname) all('.logo').forEach(el => { el.insertAdjacentHTML('beforeend', `<small class="logo-sub">${esc(S.subname)}</small>`); });
 
   // Title
+  // Title, description and og:* are written straight into the HTML (for link previews).
+  // JS only fills a template title that still contains {name}.
   const t = document.title;
-  document.title = t.replace('{name}', derived.fullName) + (S.demo ? ' (тестовий приклад)' : '');
-  if (S.heroText) document.querySelector('meta[name="description"]')?.setAttribute('content', S.heroText);
+  if (t.includes('{name}')) document.title = t.replace('{name}', derived.fullName) + (S.demo ? ' (тестовий приклад)' : '');
 
   // Demo marks
   if (!S.demo) {
