@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Бронювання — {name}</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="theme.js"></script>
+</head>
+<body>
+
+  <div class="demo-bar demo-only">Тестовий приклад, не офіційний сайт</div>
+
+  <header class="page-head">
+    <div class="wrap">
+      <a class="back" href="index.html">← Назад</a>
+      <a class="logo" href="index.html" data-text="name"></a>
+    </div>
+  </header>
+
+  <main class="booking">
+    <div class="wrap">
+      <h1>Забронювати чан</h1>
+      <p class="lead">Заповніть кілька полів. Ми підготуємо текст заявки, а ви надішлете його в Instagram або просто зателефонуєте.</p>
+
+      <div class="booking-grid">
+        <form id="form" novalidate onsubmit="return false">
+          <div class="field" id="f-date">
+            <label for="date">Дата</label>
+            <div class="date-wrap" id="date-wrap"><input class="input" type="date" id="date" required><span class="ph" aria-hidden="true">дд.мм.рррр</span></div>
+            <div class="err">Оберіть дату</div>
+          </div>
+
+          <div class="field" id="f-time">
+            <span class="label" id="time-label">Бажаний час</span>
+            <div class="chips chips-time" role="radiogroup" aria-labelledby="time-label">
+              <label class="chip chip-other"><input type="radio" name="slot" value="other"><span>Інший</span></label>
+            </div>
+            <input class="input time-other" type="time" id="time" step="1800" aria-label="Інший час" hidden>
+            <div class="hint" id="time-hint"></div>
+            <div class="err">Оберіть бажаний час</div>
+          </div>
+
+          <div class="field">
+            <span class="label" id="guests-label">Кількість людей</span>
+            <div class="chips chips-guests" role="radiogroup" aria-labelledby="guests-label"></div>
+            <div class="hint" id="guests-hint"></div>
+          </div>
+
+          <div class="field">
+            <label for="name">Ваше ім'я <span style="color:var(--muted);font-weight:400">(необов'язково)</span></label>
+            <input class="input" type="text" id="name" autocomplete="given-name">
+          </div>
+
+          <div class="field">
+            <label for="comment">Коментар <span style="color:var(--muted);font-weight:400">(необов'язково)</span></label>
+            <textarea class="input" id="comment" placeholder="Наприклад: святкуємо день народження"></textarea>
+          </div>
+        </form>
+
+        <aside class="summary">
+          <div class="summary-img"><img id="summary-img" alt="" onerror="this.remove()"></div>
+          <div class="summary-body">
+            <h2>Текст заявки</h2>
+            <textarea class="preview" id="preview" readonly aria-label="Текст заявки"></textarea>
+            <div class="desktop-only" style="margin-top:16px">
+              <a class="btn btn-block btn-shine js-send" data-href="igDm" target="_blank" rel="noopener"><svg class="ico-ig" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Скопіювати і написати в Instagram</span></a>
+              <div class="alt-call">або зателефонуйте: <a data-href="tel" data-text="phone"></a></div>
+            </div>
+            <div class="copied" id="copied">Текст заявки скопійовано. Вставте його в чат Instagram і надішліть.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="booking-bar">
+    <a class="btn btn-block btn-shine js-send" data-href="igDm" target="_blank" rel="noopener"><svg class="ico-ig" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Скопіювати і написати в Instagram</span></a>
+    <div class="alt-call">або зателефонуйте: <a data-href="tel" data-text="phone"></a></div>
+  </div>
+
+  <script>
+    // Booking options from config (built before site.js fills links)
+    (function () {
+      const B = (window.SITE && SITE.booking) || {};
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const chip = (name, v, checked) => `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}"${checked ? ' checked' : ''}><span>${esc(v)}</span></label>`;
+      document.querySelector('.chips-time .chip-other')
+        .insertAdjacentHTML('beforebegin', (B.timeSlots || []).map(t => chip('slot', t)).join(''));
+      const max = Math.max(1, Number(B.maxGuests) || 8);
+      const def = Math.min(max, Number(B.defaultGuests) || 2);
+      document.querySelector('.chips-guests').innerHTML =
+        Array.from({ length: max }, (_, i) => chip('guests', i + 1, i + 1 === def)).join('');
+      document.getElementById('guests-hint').textContent = B.guestsHint || `До ${max} ${max === 1 ? 'особи' : 'осіб'}`;
+      const hint = document.getElementById('time-hint');
+      if (B.timeHint) hint.textContent = B.timeHint; else hint.remove();
+    })();
+  </script>
+  <script src="site.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const radioVal = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
+    const getGuests = () => Number(radioVal('guests')) || 1;
+    const getTime = () => { const s = radioVal('slot'); return s === 'other' ? $('time').value : s; };
+
+    // Date: from today
+    const pad = n => String(n).padStart(2, '0');
+    const now = new Date();
+    $('date').min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+    const days = ['неділя', 'понеділок', 'вівторок', 'середа', 'четвер', "п'ятниця", 'субота'];
+    const fmtDate = v => {
+      if (!v) return '—';
+      const [y, m, d] = v.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${pad(d)}.${pad(m)}.${y} (${days[dt.getDay()]})`;
+    };
+    const peopleWord = n => n === 1 ? 'особа' : (n < 5 ? 'особи' : 'осіб');
+
+    function buildText() {
+      const lines = [
+        'Вітаю! Хочу забронювати чан.',
+        `Дата: ${fmtDate($('date').value)}`,
+        `Бажаний час: ${getTime() || '—'}`,
+        `Кількість людей: ${getGuests()} ${peopleWord(getGuests())}`,
+      ];
+      const name = $('name').value.trim();
+      const comment = $('comment').value.trim();
+      if (name) lines.push(`Ім'я: ${name}`);
+      if (comment) lines.push(`Коментар: ${comment}`);
+      return lines.join('\n');
+    }
+    const render = () => { $('preview').value = buildText(); };
+
+    document.querySelectorAll('input[name="guests"]').forEach(r => r.addEventListener('change', render));
+    document.querySelectorAll('input[name="slot"]').forEach(r => r.addEventListener('change', () => {
+      const other = radioVal('slot') === 'other';
+      $('time').hidden = !other;
+      if (other) $('time').focus();
+      if (getTime()) $('f-time').classList.remove('invalid');
+      render();
+    }));
+
+    ['date', 'time', 'name', 'comment'].forEach(id => {
+      $(id).addEventListener('input', () => {
+        const f = $('f-' + id);
+        if (f && $(id).value) f.classList.remove('invalid');
+        render();
+      });
+    });
+
+    const syncDatePh = () => $('date-wrap').classList.toggle('has-value', !!$('date').value);
+    $('date').addEventListener('input', syncDatePh);
+    $('date').addEventListener('change', syncDatePh);
+    syncDatePh();
+
+    function validate() {
+      let ok = true;
+      const checks = [
+        ['date', !$('date').value, () => $('date')],
+        ['time', !getTime(), () => radioVal('slot') === 'other' ? $('time') : document.querySelector('input[name="slot"]')],
+      ];
+      checks.forEach(([id, bad, target]) => {
+        $('f-' + id).classList.toggle('invalid', bad);
+        if (bad && ok) { target().focus(); ok = false; }
+      });
+      return ok;
+    }
+
+    // Synchronous copy (works inside the click gesture, before the new tab opens)
+    function copyText(text) {
+      const ta = $('preview');
+      ta.value = text;
+      ta.removeAttribute('readonly');
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.setAttribute('readonly', '');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        ok = true;
+      }
+      return ok;
+    }
+
+    document.querySelectorAll('.js-send').forEach(link => {
+      link.addEventListener('click', e => {
+        if (!validate()) { e.preventDefault(); return; }
+        const ok = copyText(buildText());
+        const msg = $('copied');
+        msg.textContent = ok
+          ? 'Текст заявки скопійовано. Вставте його в чат Instagram і надішліть.'
+          : 'Не вдалося скопіювати автоматично. Виділіть текст заявки вище і скопіюйте вручну.';
+        msg.classList.add('show');
+        // the link itself opens ig.me in a new tab
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
